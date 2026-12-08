@@ -3,11 +3,13 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="Stickville - Island Adventure",
-    page_icon="🌴",
-    layout="wide",
-    initial_sidebar_state="collapsed"
+    page_title="Stickville Island Adventure",
+    page_icon="😊",
+    layout="wide"
 )
+
+st.title("😊 Stickville Island Adventure")
+st.caption("Explore the island • Help your neighbors • Collect accessories • Make friends")
 
 GAME = r"""
 <!DOCTYPE html>
@@ -15,861 +17,664 @@ GAME = r"""
 <head>
 <meta charset="UTF-8">
 <style>
-* { box-sizing:border-box; }
+* { box-sizing: border-box; }
 body {
-    margin:0;
-    background:#172c36;
-    color:white;
-    font-family:Verdana,Arial,sans-serif;
-    overflow:hidden;
+    margin: 0;
+    background: #142d3b;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
 }
-#game-wrap {
-    max-width:1200px;
-    margin:auto;
-    padding:10px;
+#wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
-#topbar {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-    flex-wrap:wrap;
-    background:#254957;
-    border:3px solid #4e8790;
-    border-radius:12px;
-    padding:10px 15px;
-    margin-bottom:8px;
+#top {
+    width: min(100%, 1000px);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    flex-wrap: wrap;
+    background: #203f50;
+    border-radius: 10px 10px 0 0;
+    font-size: 14px;
 }
-#brand { font-size:22px;font-weight:bold;color:#ffe58a; }
-.stat { font-size:13px;color:#e5f5e9; }
-#layout {
-    display:grid;
-    grid-template-columns:minmax(0,1fr) 245px;
-    gap:10px;
+#game {
+    width: min(100%, 1000px);
+    height: min(70vh, 650px);
+    min-height: 390px;
+    display: block;
+    background: #70bd75;
+    border: 3px solid #31566a;
+    outline: none;
+    image-rendering: pixelated;
 }
-#canvas-wrap {
-    position:relative;
-    border:4px solid #e6c77a;
-    border-radius:9px;
-    overflow:hidden;
-    background:#75bd70;
+#help {
+    width: min(100%, 1000px);
+    padding: 8px;
+    background: #203f50;
+    font-size: 13px;
+    line-height: 1.7;
+    border-radius: 0 0 10px 10px;
 }
-canvas {
-    display:block;
-    width:100%;
-    height:auto;
-    image-rendering:pixelated;
-    outline:none;
-}
-#side {
-    background:#254957;
-    border:3px solid #4e8790;
-    border-radius:10px;
-    padding:12px;
-    max-height:640px;
-    overflow:auto;
-}
-.panel-title {
-    color:#ffe58a;
-    font-weight:bold;
-    font-size:15px;
-    margin:5px 0 8px;
-}
-#quest-list { font-size:12px;line-height:1.6; }
-.quest { padding:7px;background:#345e69;border-radius:7px;margin-bottom:6px; }
-.quest.done { opacity:.65;border-left:4px solid #9be5a2; }
-#inventory { font-size:12px;line-height:1.7; }
 #message {
-    min-height:65px;
-    background:#254957;
-    border:2px solid #4e8790;
-    border-radius:9px;
-    margin-top:8px;
-    padding:10px;
-    font-size:13px;
-    line-height:1.5;
+    position: absolute;
+    left: 50%;
+    top: 18%;
+    transform: translateX(-50%);
+    background: rgba(20,35,48,.94);
+    border: 2px solid #ffe38a;
+    border-radius: 12px;
+    padding: 12px 20px;
+    width: min(90%, 500px);
+    text-align: center;
+    display: none;
+    z-index: 5;
+    box-shadow: 0 5px 20px #0008;
 }
-#message strong { color:#ffe58a; }
-#controls {
-    color:#d5e8e8;
-    font-size:11px;
-    margin-top:7px;
-    text-align:center;
-}
-#overlay {
-    display:none;
-    position:fixed;
-    inset:0;
-    background:#071923dd;
-    z-index:10;
-    align-items:center;
-    justify-content:center;
-    padding:15px;
-}
-#modal {
-    width:min(520px,95vw);
-    max-height:85vh;
-    overflow:auto;
-    background:#254957;
-    border:4px solid #e6c77a;
-    border-radius:14px;
-    padding:20px;
-}
-#modal h2 { color:#ffe58a;margin-top:0; }
-#modal button {
-    background:#e9c76f;
-    border:0;
-    border-radius:7px;
-    padding:9px 12px;
-    margin:5px;
-    font-weight:bold;
-    cursor:pointer;
-    color:#243a40;
-}
-#modal button:hover { background:#fff0a8; }
-#close { float:right; }
-.small { color:#c4dddd;font-size:12px;line-height:1.5; }
-@media(max-width:760px) {
-    #layout { grid-template-columns:1fr; }
-    #side { max-height:230px; }
-    #brand { font-size:17px; }
+#message button {
+    margin: 5px;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    background: #ffdf78;
+    color: #283b45;
+    font-weight: bold;
+    cursor: pointer;
 }
 </style>
 </head>
 <body>
-<div id="game-wrap">
-    <div id="topbar">
-        <div id="brand">🌴 STICKVILLE ISLAND</div>
-        <div class="stat">⭐ <span id="coins">0</span> Star Coins</div>
-        <div class="stat">🎁 <span id="reward-count">0</span> Rewards</div>
-        <div class="stat">📍 <span id="location">Sunny Village</span></div>
-    </div>
-    <div id="layout">
-        <div>
-            <div id="canvas-wrap">
-                <canvas id="game" width="960" height="640" tabindex="0"></canvas>
-            </div>
-            <div id="message">
-                <strong>Welcome to Stickville!</strong><br>
-                You are the smiley explorer. Walk around, meet people, and help everyone!
-                Click the game and use WASD or arrow keys to move. Press E to interact.
-            </div>
-            <div id="controls">
-                MOVE: WASD / ARROW KEYS &nbsp; • &nbsp;
-                TALK / PICK UP: E &nbsp; • &nbsp;
-                JOURNAL: J &nbsp; • &nbsp;
-                INVENTORY: I &nbsp; • &nbsp;
-                YOUR HOUSE: H
-            </div>
-        </div>
-        <div id="side">
-            <div class="panel-title">📜 YOUR MISSIONS</div>
-            <div id="quest-list"></div>
-            <hr style="border-color:#527985">
-            <div class="panel-title">🎒 YOUR COLLECTION</div>
-            <div id="inventory"></div>
-            <hr style="border-color:#527985">
-            <div class="panel-title">💡 ISLAND TIP</div>
-            <div class="small">
-                Look for people with a <b>!</b> above their heads.
-                Talk to them to discover tasks. Explore behind buildings and trees
-                to find secret treasures!
-            </div>
-        </div>
-    </div>
+<div id="wrap">
+  <div id="top">
+    <span>😊 <b>STICKVILLE</b></span>
+    <span id="coins">🪙 0 coins</span>
+    <span id="quests">📜 0 quests completed</span>
+    <span id="region">📍 Stickville City</span>
+  </div>
+  <canvas id="game" tabindex="0" width="1000" height="650"></canvas>
+  <div id="help">
+    <b>Controls:</b>
+    WASD / Arrow keys = Move &nbsp; | &nbsp; E = Talk / Interact
+    &nbsp; | &nbsp; M = Map &nbsp; | &nbsp; J = Journal
+    &nbsp; | &nbsp; I = Inventory &nbsp; | &nbsp; H = Home
+    <br>
+    <span id="status">Explore Stickville and find someone who needs help!</span>
+  </div>
 </div>
-
-<div id="overlay">
-    <div id="modal">
-        <button id="close" onclick="closeModal()">✕ Close</button>
-        <div id="modal-content"></div>
-    </div>
-</div>
+<div id="message"></div>
 
 <script>
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
-ctx.imageSmoothingEnabled = false;
+const W = 1000, H = 650;
+const TILE = 48;
+const WORLD_W = 64, WORLD_H = 48;
 
-const TILE = 32;
-const MAP_W = 76;
-const MAP_H = 58;
-const VIEW_W = 30;
-const VIEW_H = 20;
-
-let player = {x:37,y:29};
-let coins = 0;
+let player = {x: 12*TILE, y: 15*TILE, speed: 3.1};
 let keys = {};
-let lastTime = 0;
-let messageTimer = 0;
-let currentMessage = "";
-let currentTitle = "";
-let modalOpen = false;
-let inventory = {
-    flowers:0, apples:0, shells:0, wood:0, books:0, feathers:0
-};
-let accessories = [];
+let coins = 0;
+let completed = new Set();
+let inventory = ["Happy Smile"];
 let pets = [];
+let collected = new Set();
 let decorations = [];
-let selectedAccessory = "None";
-let petFollowing = false;
-let houseOpen = false;
-let totalChests = 0;
-let openedChests = new Set();
-let discovered = new Set();
+let activeQuest = null;
+let overlay = "";
+let messageTimer = 0;
+let lastTime = 0;
+let facing = "down";
 
 const quests = [
-    {
-        id:"mail",
-        name:"A Special Delivery",
-        giver:"Milo the Mail Carrier",
-        objective:"Deliver the letter to Rosie the Gardener.",
-        type:"deliver",
-        target:"Rosie",
-        reward:"Blue Backpack",
-        coins:20,
-        status:"available"
-    },
-    {
-        id:"flowers",
-        name:"Flowers for the Festival",
-        giver:"Rosie the Gardener",
-        objective:"Collect 5 flowers around Blossom Gardens.",
-        type:"gather",
-        item:"flowers",
-        count:5,
-        reward:"Flower Crown",
-        coins:30,
-        status:"available"
-    },
-    {
-        id:"apples",
-        name:"Apple Basket",
-        giver:"Pip the Baker",
-        objective:"Find 4 apples and bring them to Pip.",
-        type:"gather",
-        item:"apples",
-        count:4,
-        reward:"Apple Hat",
-        coins:25,
-        status:"available"
-    },
-    {
-        id:"shells",
-        name:"The Shiny Shell Collection",
-        giver:"Finn the Fisher",
-        objective:"Collect 6 seashells along Coconut Coast.",
-        type:"gather",
-        item:"shells",
-        count:6,
-        reward:"Shell Necklace",
-        coins:35,
-        status:"available"
-    },
-    {
-        id:"books",
-        name:"The Missing Library Books",
-        giver:"Luna the Librarian",
-        objective:"Find 3 lost books around the island.",
-        type:"gather",
-        item:"books",
-        count:3,
-        reward:"Bookworm Glasses",
-        coins:40,
-        status:"available"
-    },
-    {
-        id:"wood",
-        name:"A Cozy New Bench",
-        giver:"Oliver the Carpenter",
-        objective:"Collect 8 pieces of wood from the forest.",
-        type:"gather",
-        item:"wood",
-        count:8,
-        reward:"Tiny Fox Pet",
-        coins:45,
-        status:"available"
-    },
-    {
-        id:"feathers",
-        name:"A Bird's Nest",
-        giver:"Wren the Birdwatcher",
-        objective:"Find 5 colorful feathers.",
-        type:"gather",
-        item:"feathers",
-        count:5,
-        reward:"Rainbow Feather Hat",
-        coins:50,
-        status:"available"
-    },
-    {
-        id:"delivery2",
-        name:"A Mountain Care Package",
-        giver:"Nora the Hiker",
-        objective:"Bring the care package to Theo at Frosty Mountain.",
-        type:"deliver",
-        target:"Theo",
-        reward:"Cloud Scarf",
-        coins:60,
-        status:"available"
-    }
+ ["Milo","Deliver 3 letters","📬","Red Mail Cap",35],
+ ["Rosie","Collect 4 flowers","🌷","Flower Crown",30],
+ ["Pip","Find 3 apples","🍎","Chef Hat",35],
+ ["Finn","Collect 4 seashells","🐚","Cool Sunglasses",40],
+ ["Luna","Find 3 lost books","📚","Purple Glasses",35],
+ ["Oliver","Collect 4 pieces of wood","🪵","Builder Hat",40],
+ ["Wren","Find 3 feathers","🪶","Feather Clip",35],
+ ["Nora","Find 3 butterflies","🦋","Pink Bow",45],
+ ["Theo","Deliver a mountain package","🎁","Winter Beanie",50],
+ ["Mayor Sunny","Find 5 golden stars","⭐","Golden Crown",100],
+ ["Tilly","Find 3 turtle shells","🐢","Leaf Backpack",45],
+ ["Benny","Help repair the playground","🛝","Orange Helmet",50],
+ ["Chef Coco","Find 3 carrots","🥕","Chef Scarf",35],
+ ["Professor Dot","Find 3 crystals","💎","Star Glasses",60],
+ ["Bella","Find 3 music notes","🎵","Rainbow Headphones",55],
+ ["Captain Blue","Find 4 sea stars","🌟","Sailor Hat",50],
+ ["Grandma Maple","Find 3 mushrooms","🍄","Maple Leaf Hat",45],
+ ["Leo","Find 4 toy blocks","🧸","Bear Backpack",45],
+ ["Ivy","Find 3 green leaves","🍃","Nature Crown",45],
+ ["Toby","Find 3 shiny stones","🪨","Explorer Hat",45]
 ];
 
-const NPCS = [
-    {id:"Milo",name:"Milo the Mail Carrier",x:34,y:28,color:"#e6a14a",quest:"mail",zone:"Sunny Village",line:"Hello! Could you deliver a letter to Rosie? She lives near the flower garden."},
-    {id:"Rosie",name:"Rosie the Gardener",x:50,y:13,color:"#e77eaa",quest:"flowers",zone:"Blossom Gardens",line:"I love flowers! Would you help me collect some for our festival?"},
-    {id:"Pip",name:"Pip the Baker",x:26,y:32,color:"#c98b54",quest:"apples",zone:"Sunny Village",line:"I'm baking apple pies. Could you find me some apples?"},
-    {id:"Finn",name:"Finn the Fisher",x:11,y:43,color:"#6da9e4",quest:"shells",zone:"Coconut Coast",line:"The beach is full of beautiful shells. Can you help me collect some?"},
-    {id:"Luna",name:"Luna the Librarian",x:57,y:31,color:"#aa91d9",quest:"books",zone:"Sunny Village",line:"Oh dear! Some library books have wandered off. Can you find them?"},
-    {id:"Oliver",name:"Oliver the Carpenter",x:25,y:13,color:"#bd8a58",quest:"wood",zone:"Whispering Woods",line:"I need wood to build a new bench for the village. Can you help?"},
-    {id:"Wren",name:"Wren the Birdwatcher",x:64,y:13,color:"#72b7a2",quest:"feathers",zone:"Whispering Woods",line:"The birds have left some lovely feathers behind. Would you collect a few?"},
-    {id:"Nora",name:"Nora the Hiker",x:65,y:44,color:"#d58b65",quest:"delivery2",zone:"Frosty Mountain",line:"I packed a care package for Theo. Could you bring it to him?"},
-    {id:"Theo",name:"Theo the Mountain Guide",x:68,y:50,color:"#8db6df",quest:null,zone:"Frosty Mountain",line:"Welcome to the mountain! It's beautiful up here."},
-    {id:"Mayor",name:"Mayor Sunny",x:39,y:27,color:"#e4bd55",quest:null,zone:"Sunny Village",line:"Welcome to Stickville! Helping people is what makes this island special."},
-    {id:"Tilly",name:"Tilly the Turtle",x:8,y:47,color:"#70b97b",quest:null,zone:"Coconut Coast",line:"Take your time exploring. There are secrets everywhere!"},
-    {id:"Benny",name:"Benny the Builder",x:45,y:45,color:"#d5a76d",quest:null,zone:"Sunny Village",line:"Your house is waiting for you. Collect decorations and make it yours!"}
+const npcData = [
+ ["Milo","📬","red",8,14,"mail"],
+ ["Rosie","🌷","pink",13,10,"flower"],
+ ["Pip","👨‍🍳","orange",18,17,"chef"],
+ ["Finn","😎","blue",24,9,"sunglasses"],
+ ["Luna","🤓","purple",29,16,"glasses"],
+ ["Oliver","🤠","brown",35,11,"cowboy"],
+ ["Wren","🐦","teal",43,10,"feather"],
+ ["Nora","🎀","pink",48,16,"bow"],
+ ["Theo","🥶","cyan",55,8,"beanie"],
+ ["Mayor Sunny","👑","gold",17,23,"crown"],
+ ["Tilly","🐢","green",23,29,"leaf"],
+ ["Benny","👷","orange",30,24,"helmet"],
+ ["Chef Coco","🍳","orange",10,27,"chef"],
+ ["Professor Dot","🧪","purple",38,28,"glasses"],
+ ["Bella","🎧","pink",45,25,"headphones"],
+ ["Captain Blue","⚓","blue",53,30,"sailor"],
+ ["Grandma Maple","🍁","brown",8,36,"leaf"],
+ ["Leo","🧸","yellow",19,38,"bear"],
+ ["Ivy","🌿","green",34,39,"flower"],
+ ["Toby","🧭","teal",48,39,"explorer"]
 ];
 
-const items = [];
-let itemId = 0;
-function addItem(type,x,y,amount=1) {
-    items.push({id:"item"+(itemId++),type,x,y,amount,taken:false});
-}
+const npcs = npcData.map((n,i)=>({
+ name:n[0], emoji:n[1], color:n[2], x:n[3]*TILE,
+ y:n[4]*TILE, accessory:n[5], quest:i
+}));
 
-// Flower patches
-[[47,10],[49,11],[52,12],[54,15],[46,17],[51,19],[56,17],[43,15],
- [39,9],[60,11],[62,16],[44,21],[53,22]].forEach(p=>addItem("flowers",p[0],p[1]));
-// Apples
-[[22,29],[28,25],[31,34],[19,35],[25,38],[32,22]].forEach(p=>addItem("apples",p[0],p[1]));
-// Shells
-[[6,43],[9,45],[12,48],[15,44],[18,47],[4,49],[20,43],[14,50]].forEach(p=>addItem("shells",p[0],p[1]));
-// Books
-[[43,25],[59,35],[32,17],[55,27],[20,30]].forEach(p=>addItem("books",p[0],p[1]));
-// Wood
-[[20,10],[22,7],[27,8],[30,12],[34,8],[17,15],[29,17],[37,12],[40,8],[33,5]].forEach(p=>addItem("wood",p[0],p[1]));
-// Feathers
-[[63,9],[66,12],[69,16],[60,7],[71,12],[58,8],[67,19]].forEach(p=>addItem("feathers",p[0],p[1]));
-
-const chests = [
-    {id:"chest1",x:7,y:8,reward:"Golden Sunglasses",coins:30},
-    {id:"chest2",x:71,y:7,reward:"Star Hair Clip",coins:35},
-    {id:"chest3",x:5,y:34,reward:"Rainbow Cape",coins:45},
-    {id:"chest4",x:72,y:38,reward:"Tiny Bunny Pet",coins:50},
-    {id:"chest5",x:42,y:53,reward:"Golden Crown",coins:75},
-    {id:"chest6",x:61,y:23,reward:"Cloud Wings",coins:60},
-    {id:"chest7",x:17,y:20,reward:"Flower Wand Decoration",coins:40},
-    {id:"chest8",x:72,y:51,reward:"Snowflake Hat",coins:55}
+const regions = [
+ {name:"Stickville City",x:5,y:5,w:23,h:17,color:"#9edb91"},
+ {name:"Whispering Forest",x:3,y:25,w:19,h:18,color:"#67b879"},
+ {name:"Sunny Beach",x:39,y:5,w:21,h:15,color:"#e9d58a"},
+ {name:"Snowcap Mountain",x:43,y:23,w:18,h:19,color:"#d4e7ef"},
+ {name:"Flower Gardens",x:24,y:31,w:16,h:12,color:"#a5dc91"}
 ];
 
 const buildings = [
-    {x:30,y:24,w:5,h:4,color:"#d58c57",roof:"#a64e49",name:"Post Office"},
-    {x:21,y:29,w:4,h:4,color:"#e2bd75",roof:"#ad6851",name:"Bakery"},
-    {x:54,y:28,w:5,h:4,color:"#b99bd2",roof:"#795e9c",name:"Library"},
-    {x:46,y:8,w:5,h:4,color:"#a9cf85",roof:"#5c965e",name:"Garden House"},
-    {x:23,y:9,w:5,h:4,color:"#d8a16d",roof:"#956342",name:"Carpenter Shop"},
-    {x:7,y:40,w:4,h:3,color:"#e3c78b",roof:"#8d9ca2",name:"Beach Hut"},
-    {x:64,y:47,w:5,h:4,color:"#b7d5e6",roof:"#7199ba",name:"Mountain Lodge"},
-    {x:36,y:24,w:5,h:4,color:"#f0d27d",roof:"#b68c48",name:"Town Hall"}
+ {x:6,y:6,w:4,h:3,name:"Town Hall",color:"#e5ad66",roof:"#c65e50",emoji:"🏛️"},
+ {x:12,y:6,w:3,h:3,name:"Bakery",color:"#f4c28b",roof:"#df805e",emoji:"🥐"},
+ {x:17,y:6,w:3,h:3,name:"Clothing Shop",color:"#e8a6bd",roof:"#a65e9d",emoji:"👕"},
+ {x:22,y:6,w:4,h:3,name:"Library",color:"#d7b58c",roof:"#7b6ca6",emoji:"📚"},
+ {x:6,y:12,w:3,h:3,name:"Café",color:"#eac9a1",roof:"#9c6654",emoji:"☕"},
+ {x:12,y:12,w:4,h:3,name:"Apartment",color:"#b9c9ed",roof:"#6c83bd",emoji:"🏢"},
+ {x:19,y:12,w:3,h:3,name:"Pet Shop",color:"#d7b5e7",roof:"#9a74bd",emoji:"🐾"},
+ {x:23,y:12,w:4,h:3,name:"School",color:"#f2d78d",roof:"#c38d47",emoji:"🏫"},
+ {x:42,y:6,w:4,h:3,name:"Beach Restaurant",color:"#f4bd80",roof:"#dc765e",emoji:"🍕"},
+ {x:49,y:7,w:4,h:3,name:"Beach House",color:"#f1d2a4",roof:"#b56f5e",emoji:"🏠"},
+ {x:52,y:29,w:4,h:3,name:"Mountain Lodge",color:"#c8dce5",roof:"#718da4",emoji:"🏔️"},
+ {x:6,y:31,w:4,h:3,name:"Forest Cabin",color:"#c7a57b",roof:"#806047",emoji:"🏡"},
+ {x:29,y:34,w:4,h:3,name:"Greenhouse",color:"#b9e2c7",roof:"#68a98b",emoji:"🌱"}
 ];
 
-function hash(x,y) {
-    let n = Math.sin(x*127.1+y*311.7)*43758.5453;
-    return n-Math.floor(n);
+const items = [];
+function addItems(type, count, region, emoji) {
+  for(let i=0;i<count;i++){
+    let x,y;
+    if(region==="city"){x=7+Math.random()*20;y=17+Math.random()*5;}
+    if(region==="forest"){x=4+Math.random()*16;y=26+Math.random()*15;}
+    if(region==="beach"){x=40+Math.random()*19;y=9+Math.random()*10;}
+    if(region==="snow"){x=44+Math.random()*16;y=24+Math.random()*16;}
+    if(region==="garden"){x=25+Math.random()*14;y=32+Math.random()*10;}
+    items.push({id:type+"-"+i,type,x:x*TILE,y:y*TILE,emoji,found:false});
+  }
 }
-function zoneAt(x,y) {
-    if(y>39 && x<25) return "Coconut Coast";
-    if(y>43 && x>57) return "Frosty Mountain";
-    if(y<22 && x>42) return "Blossom Gardens";
-    if(y<19 && x<42) return "Whispering Woods";
-    if(x>60 && y<28) return "Whispering Woods";
-    return "Sunny Village";
-}
-function terrain(x,y) {
-    if(x<0||y<0||x>=MAP_W||y>=MAP_H) return "water";
-    // Water at outer edge
-    if(x<2||y<2||x>MAP_W-3||y>MAP_H-3) return "water";
-    // Beach and snowy region
-    if(y>41 && x<25) return "sand";
-    if(y>43 && x>57) return "snow";
-    if(y<22 && x>42) return "garden";
-    if(y<19 && x<42) return "forest";
-    if(x>60 && y<28) return "forest";
-    return "grass";
-}
-function isRoad(x,y) {
-    return (y>=26&&y<=29&&x>18&&x<61) ||
-           (x>=36&&x<=39&&y>14&&y<43) ||
-           (y>=39&&y<=41&&x>5&&x<24) ||
-           (x>=62&&x<=64&&y>28&&y<48) ||
-           (x>41&&x<58&&y>=20&&y<=22);
-}
-function inBuilding(x,y) {
-    return buildings.some(b=>x>=b.x-.3&&x<b.x+b.w+.3&&y>=b.y-.3&&y<b.y+b.h+.3);
-}
-function blocked(x,y) {
-    const t=terrain(Math.floor(x),Math.floor(y));
-    if(t==="water") return true;
-    if(inBuilding(x,y)) return true;
-    // Tree clusters
-    if(t==="forest" && hash(Math.floor(x),Math.floor(y))>.77) return true;
-    if(t==="grass" && hash(Math.floor(x),Math.floor(y))>.986) return true;
-    return false;
-}
-function setMessage(title,text) {
-    currentTitle=title;
-    currentMessage=text;
-    document.getElementById("message").innerHTML="<strong>"+title+"</strong><br>"+text;
-    messageTimer=5;
-}
-function activeQuest(id) { return quests.find(q=>q.id===id); }
-function progressFor(q) {
-    if(q.type==="deliver") return q.delivered?1:0;
-    return inventory[q.item]||0;
-}
-function questDone(q) {
-    if(q.type==="deliver") return !!q.delivered;
-    return (inventory[q.item]||0)>=q.count;
-}
-function reward(q) {
-    if(q.status==="completed") return;
-    q.status="completed";
-    coins+=q.coins;
-    if(!accessories.includes(q.reward) && q.reward.includes("Pet")) {
-        pets.push(q.reward.replace(" Pet",""));
-    } else if(!accessories.includes(q.reward)) {
-        accessories.push(q.reward);
-    }
-    updateUI();
-    setMessage("🎉 Mission completed!", "Thank you for helping! You received <b>"+q.reward+"</b> and "+q.coins+" Star Coins!");
-}
-function npcInteract(npc) {
-    if(npc.id==="Theo") {
-        const q=activeQuest("delivery2");
-        if(q.status==="active" && !q.delivered) {
-            q.delivered=true;
-            setMessage("Care package delivered!", "Theo is delighted! Return to Nora to receive your thank-you gift.");
-        } else {
-            setMessage(npc.name,npc.line);
-        }
-        return;
-    }
-    if(npc.id==="Rosie") {
-        const q=activeQuest("mail");
-        if(q.status==="active" && !q.delivered) {
-            q.delivered=true;
-            setMessage("Letter delivered!", "Rosie says: Thank you! Please visit Milo for your reward.");
-            return;
-        }
-    }
-    if(npc.id==="Milo") {
-        const q=activeQuest("mail");
-        if(q.status==="active" && q.delivered) { reward(q);return; }
-    }
-    if(npc.id==="Nora") {
-        const q=activeQuest("delivery2");
-        if(q.status==="active" && q.delivered) { reward(q);return; }
-    }
-    if(!npc.quest) {
-        setMessage(npc.name,npc.line);
-        return;
-    }
-    const q=activeQuest(npc.quest);
-    if(q.status==="completed") {
-        setMessage(npc.name,"Thank you again for your help! You're the best island explorer.");
-        return;
-    }
-    if(q.status==="active") {
-        if(questDone(q)) {
-            reward(q);
-        } else {
-            let p=progressFor(q);
-            let hint=q.type==="gather" ? "You have collected "+p+" of "+q.count+" so far." : "The delivery is not finished yet.";
-            setMessage(npc.name,hint+" "+q.objective);
-        }
-        return;
-    }
-    q.status="active";
-    setMessage("New mission: "+q.name, npc.line+" <br><b>Task:</b> "+q.objective);
-    updateUI();
-}
-function collectItem(item) {
-    if(item.taken) return;
-    item.taken=true;
-    inventory[item.type]=(inventory[item.type]||0)+item.amount;
-    const labels={flowers:"Flower",apples:"Apple",shells:"Seashell",wood:"Wood",books:"Book",feathers:"Feather"};
-    setMessage("Collected "+labels[item.type]+"!", "You found a "+labels[item.type].toLowerCase()+". Keep exploring!");
-    updateUI();
-}
-function openChest(chest) {
-    if(openedChests.has(chest.id)) {
-        setMessage("Treasure Chest","You already found this treasure!");
-        return;
-    }
-    openedChests.add(chest.id);
-    coins+=chest.coins;
-    if(chest.reward.includes("Pet")) pets.push(chest.reward.replace(" Pet",""));
-    else accessories.push(chest.reward);
-    setMessage("✨ Secret treasure!", "You found "+chest.reward+" and "+chest.coins+" Star Coins!");
-    updateUI();
-}
-function nearestThing() {
-    let best=null,dist=2;
-    for(const n of NPCS) {
-        const d=Math.hypot(player.x-n.x,player.y-n.y);
-        if(d<dist) {best={kind:"npc",obj:n};dist=d;}
-    }
-    for(const c of chests) {
-        if(openedChests.has(c.id)) continue;
-        const d=Math.hypot(player.x-c.x,player.y-c.y);
-        if(d<dist) {best={kind:"chest",obj:c};dist=d;}
-    }
-    return best;
-}
-function interact() {
-    const thing=nearestThing();
-    if(!thing) {
-        setMessage("Nothing nearby","Walk closer to a person or treasure chest to interact.");
-        return;
-    }
-    if(thing.kind==="npc") npcInteract(thing.obj);
-    if(thing.kind==="chest") openChest(thing.obj);
-}
-function updateUI() {
-    document.getElementById("coins").textContent=coins;
-    document.getElementById("reward-count").textContent=accessories.length+pets.length+decorations.length;
-    document.getElementById("location").textContent=zoneAt(Math.floor(player.x),Math.floor(player.y));
-    let html="";
-    quests.forEach(q=>{
-        let status=q.status==="completed"?"✅ Completed":q.status==="active"?"🟡 In progress":"🔒 Not started";
-        let prog=q.status==="active"&&q.type==="gather"?" ("+Math.min(inventory[q.item]||0,q.count)+"/"+q.count+")":"";
-        html+='<div class="quest '+(q.status==="completed"?"done":"")+'"><b>'+q.name+'</b><br>'+status+prog+'<br><span style="color:#c6e0dc">'+q.objective+'</span></div>';
-    });
-    document.getElementById("quest-list").innerHTML=html;
-    let inv="";
-    const names={flowers:"🌸 Flowers",apples:"🍎 Apples",shells:"🐚 Shells",wood:"🪵 Wood",books:"📚 Books",feathers:"🪶 Feathers"};
-    Object.keys(inventory).forEach(k=>inv+=names[k]+": "+inventory[k]+"<br>");
-    inv+="<br><b>Accessories:</b><br>"+(accessories.length?accessories.join(", "):"None yet");
-    inv+="<br><br><b>Pets:</b><br>"+(pets.length?pets.join(", "):"No pets yet");
-    inv+="<br><br><b>House decorations:</b><br>"+(decorations.length?decorations.join(", "):"None yet");
-    document.getElementById("inventory").innerHTML=inv;
+addItems("letter",8,"city","✉️");
+addItems("flower",12,"garden","🌷");
+addItems("apple",10,"forest","🍎");
+addItems("shell",12,"beach","🐚");
+addItems("book",8,"city","📕");
+addItems("wood",10,"forest","🪵");
+addItems("feather",8,"forest","🪶");
+addItems("butterfly",8,"garden","🦋");
+addItems("star",8,"snow","⭐");
+addItems("carrot",8,"garden","🥕");
+addItems("crystal",8,"snow","💎");
+addItems("music",8,"city","🎵");
+addItems("seastar",8,"beach","🌟");
+addItems("mushroom",8,"forest","🍄");
+addItems("toy",8,"city","🧸");
+addItems("leaf",8,"forest","🍃");
+addItems("stone",8,"snow","🪨");
+addItems("turtle",5,"beach","🐢");
+
+const chests = [
+ [10,20,"Rainbow Cape"],[25,21,"Star Backpack"],
+ [5,42,"Golden Shoes"],[58,18,"Ocean Crown"],
+ [58,40,"Snowflake Wings"],[28,29,"Pet Bunny"],
+ [38,43,"Pet Fox"],[47,34,"Pet Turtle"],
+ [15,30,"Rainbow Umbrella"],[32,19,"Sparkle Glasses"]
+].map((c,i)=>({id:i,x:c[0]*TILE,y:c[1]*TILE,reward:c[2],open:false}));
+
+const trees=[];
+for(let i=0;i<125;i++){
+ let x,y;
+ do{x=2+Math.random()*60;y=2+Math.random()*44;}
+ while(buildings.some(b=>x>b.x-1&&x<b.x+b.w+1&&y>b.y-1&&y<b.y+b.h+1)
+ || (x>5&&x<28&&y>5&&y<23));
+ trees.push({x:x*TILE,y:y*TILE,size:0.8+Math.random()*0.5});
 }
 
-function openModal(title,html) {
-    modalOpen=true;
-    document.getElementById("modal-content").innerHTML="<h2>"+title+"</h2>"+html;
-    document.getElementById("overlay").style.display="flex";
+function showMessage(html) {
+ const el=document.getElementById("message");
+ el.innerHTML=html;
+ el.style.display="block";
+ messageTimer=500;
 }
-function closeModal() {
-    modalOpen=false;
-    document.getElementById("overlay").style.display="none";
-    canvas.focus();
+function closeMessage(){document.getElementById("message").style.display="none";messageTimer=0;}
+function updateHUD(){
+ document.getElementById("coins").textContent="🪙 "+coins+" coins";
+ document.getElementById("quests").textContent="📜 "+completed.size+" quests completed";
 }
-function journal() {
-    let html="<p>Welcome to your island journal! Here are all your missions.</p>";
-    quests.forEach(q=>{
-        html+="<div class='quest'><b>"+q.name+"</b><br>"+q.objective+"<br>"+(q.status==="completed"?"✅ Completed":q.status==="active"?"🟡 In progress":"Not started")+"</div>";
-    });
-    html+="<p>Completed missions: "+quests.filter(q=>q.status==="completed").length+" / "+quests.length+"</p>";
-    openModal("📜 Island Journal",html);
+function regionName(){
+ let x=player.x/TILE,y=player.y/TILE;
+ for(const r of regions) if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)return r.name;
+ return "Island Wilderness";
 }
-function inventoryModal() {
-    let html="<h3>🎩 Accessories</h3><p>"+(accessories.join(" • ")||"You haven't earned any accessories yet.")+"</p>";
-    html+="<h3>🐾 Pets</h3><p>"+(pets.join(" • ")||"No pets yet.")+"</p>";
-    html+="<h3>🎒 Items</h3><p>"+Object.entries(inventory).map(([k,v])=>k+": "+v).join("<br>")+"</p>";
-    html+="<h3>⭐ Star Coins</h3><p>"+coins+"</p>";
-    if(accessories.length) {
-        html+="<h3>Wear an accessory</h3>";
-        html+=accessories.map((a,i)=>'<button onclick="wearAccessory('+i+')">'+a+'</button>').join("");
-    }
-    if(pets.length) {
-        html+="<h3>Pet companion</h3>";
-        html+='<button onclick="togglePet()"> '+(petFollowing?"Put pet away":"Bring pet along")+' </button>';
-    }
-    openModal("🎒 Collection",html);
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function collides(x,y){
+ if(x<20||y<20||x>WORLD_W*TILE-20||y>WORLD_H*TILE-20)return true;
+ for(const b of buildings){
+   if(x>b.x*TILE-18&&x<(b.x+b.w)*TILE+18&&
+      y>b.y*TILE-8&&y<(b.y+b.h)*TILE+15)return true;
+ }
+ for(const t of trees){
+   if(Math.hypot(x-t.x,y-t.y)<24*t.size)return true;
+ }
+ return false;
 }
-function wearAccessory(i) {
-    selectedAccessory=accessories[i];
-    closeModal();
-    setMessage("New look!","You are now wearing your "+selectedAccessory+"!");
+function drawGround(camX,camY){
+ for(let y=Math.floor(camY/TILE)-1;y<(camY+H)/TILE+2;y++){
+  for(let x=Math.floor(camX/TILE)-1;x<(camX+W)/TILE+2;x++){
+   if(x<0||y<0||x>=WORLD_W||y>=WORLD_H)continue;
+   let color="#88c97c";
+   if(x>38&&y<21)color="#e8d38b";
+   if(x>42&&y>22)color="#d6e8ee";
+   if(x<22&&y>24)color="#70bd78";
+   if(x>23&&x<41&&y>30)color="#a1d78c";
+   if((x*13+y*7)%11===0)color=shade(color,-6);
+   ctx.fillStyle=color;
+   ctx.fillRect(x*TILE-camX,y*TILE-camY,TILE,TILE);
+   ctx.fillStyle="rgba(255,255,255,.10)";
+   ctx.fillRect(x*TILE-camX+3,y*TILE-camY+3,TILE-6,2);
+   ctx.fillStyle="rgba(45,90,65,.10)";
+   ctx.fillRect(x*TILE-camX,y*TILE-camY+TILE-3,TILE,3);
+  }
+ }
 }
-function togglePet() {
-    petFollowing=!petFollowing;
-    closeModal();
-    setMessage("Pet companion",petFollowing?"Your pet is following you!":"Your pet is resting at home.");
+function shade(hex,amt){
+ let n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+amt));
+ let g=Math.max(0,Math.min(255,((n>>8)&255)+amt));
+ let b=Math.max(0,Math.min(255,(n&255)+amt));
+ return "#"+(1<<24|r<<16|g<<8|b).toString(16).slice(1);
 }
-function house() {
-    const decorOptions=["Cozy Bed","Blue Sofa","Flower Vase","Bookshelf","Star Lamp","Potted Plant","Rainbow Rug","Shell Picture","Toy Chest","Garden Fountain"];
-    let html="<p>Welcome home! Use your Star Coins to decorate your house.</p>";
-    html+="<p><b>Your Star Coins:</b> "+coins+"</p>";
-    decorOptions.forEach((d,i)=>{
-        let price=15+(i*5);
-        let owned=decorations.includes(d);
-        html+='<div class="quest"><b>'+d+'</b> — '+price+' coins<br>';
-        html+=owned?"<span>✅ Already owned</span>":'<button onclick="buyDecor('+i+')">Buy decoration</button>';
-        html+="</div>";
-    });
-    openModal("🏡 Your Cozy Island Home",html);
+function drawPath(x1,y1,x2,y2,camX,camY){
+ ctx.strokeStyle="#e5c99b";ctx.lineWidth=24;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(x1*TILE-camX,y1*TILE-camY);
+ ctx.lineTo(x2*TILE-camX,y2*TILE-camY);ctx.stroke();
+ ctx.strokeStyle="#f4dfb7";ctx.lineWidth=17;ctx.stroke();
 }
-function buyDecor(i) {
-    const decorOptions=["Cozy Bed","Blue Sofa","Flower Vase","Bookshelf","Star Lamp","Potted Plant","Rainbow Rug","Shell Picture","Toy Chest","Garden Fountain"];
-    const d=decorOptions[i],price=15+(i*5);
-    if(decorations.includes(d)) return;
-    if(coins<price) {
-        alert("You need "+price+" Star Coins. Keep helping islanders!");
-        return;
-    }
-    coins-=price;
-    decorations.push(d);
-    updateUI();
-    house();
+function drawBuilding(b,camX,camY){
+ let x=b.x*TILE-camX,y=b.y*TILE-camY,w=b.w*TILE,h=b.h*TILE;
+ ctx.fillStyle="rgba(25,45,40,.22)";
+ ctx.fillRect(x+10,y+h+9,w,h*.18);
+ ctx.fillStyle="#8b7664";
+ ctx.fillRect(x+5,y+14,w,h);
+ ctx.fillStyle=b.color;
+ ctx.fillRect(x,y,w,h);
+ ctx.fillStyle=shade(b.color,-18);
+ ctx.fillRect(x+w-12,y+10,12,h);
+ ctx.fillStyle=b.roof;
+ ctx.beginPath();ctx.moveTo(x-10,y+13);ctx.lineTo(x+w/2,y-30);
+ ctx.lineTo(x+w+10,y+13);ctx.closePath();ctx.fill();
+ ctx.fillStyle=shade(b.roof,-20);
+ ctx.beginPath();ctx.moveTo(x+w/2,y-30);ctx.lineTo(x+w+10,y+13);
+ ctx.lineTo(x+w,y+13);ctx.lineTo(x+w/2,y-17);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#f8e5ae";
+ ctx.fillRect(x+w*.18,y+30,18,23);
+ ctx.fillRect(x+w*.67,y+30,18,23);
+ ctx.fillStyle="#745343";
+ ctx.fillRect(x+w*.43,y+h-34,30,34);
+ ctx.font="24px Arial";ctx.textAlign="center";
+ ctx.fillText(b.emoji,x+w/2,y+5);
+ ctx.font="bold 12px Arial";ctx.fillStyle="#253b3d";
+ ctx.fillText(b.name,x+w/2,y+h+19);
 }
-function drawText(text,x,y,color="#fff",size=12) {
-    ctx.font="bold "+size+"px monospace";
-    ctx.textAlign="center";
-    ctx.lineWidth=3;
-    ctx.strokeStyle="#263b37";
-    ctx.strokeText(text,x,y);
-    ctx.fillStyle=color;
-    ctx.fillText(text,x,y);
+function drawTree(t,camX,camY){
+ let x=t.x-camX,y=t.y-camY,s=t.size;
+ ctx.fillStyle="rgba(30,60,40,.22)";
+ ctx.beginPath();ctx.ellipse(x+4,y+13,22*s,9*s,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#815b3d";ctx.fillRect(x-6*s,y-5*s,12*s,30*s);
+ ctx.fillStyle="#3e925b";
+ ctx.beginPath();ctx.arc(x,y-17*s,25*s,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#58ae68";
+ ctx.beginPath();ctx.arc(x-9*s,y-25*s,16*s,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#77c879";
+ ctx.beginPath();ctx.arc(x+7*s,y-31*s,12*s,0,Math.PI*2);ctx.fill();
 }
-function drawTile(x,y,sx,sy,type) {
-    let colors={
-        grass:"#76bd70",forest:"#548e59",garden:"#83c879",
-        sand:"#e5cf83",snow:"#d9edf0",water:"#4a9cbb"
-    };
-    ctx.fillStyle=colors[type]||"#76bd70";
-    ctx.fillRect(sx,sy,TILE,TILE);
-    const h=hash(x,y);
-    if(type==="water") {
-        ctx.fillStyle="#78c4d4";
-        if(h>.5) ctx.fillRect(sx+6,sy+10,12,3);
-        if(h>.7) ctx.fillRect(sx+19,sy+23,8,2);
-        return;
-    }
-    if(type==="sand") {
-        ctx.fillStyle="#f5e4a3";
-        ctx.fillRect(sx+5,sy+7,3,3);
-        ctx.fillRect(sx+23,sy+22,2,2);
-    } else if(type==="snow") {
-        ctx.fillStyle="#f8ffff";
-        ctx.fillRect(sx+5,sy+5,3,3);
-        ctx.fillRect(sx+22,sy+20,4,2);
-    } else {
-        ctx.fillStyle=type==="forest"?"#6ca96b":"#93d080";
-        if(h>.3) ctx.fillRect(sx+5,sy+7,3,3);
-        if(h>.6) ctx.fillRect(sx+23,sy+24,3,3);
-    }
-    if(isRoad(x,y)) {
-        ctx.fillStyle="#d9bc7e";
-        ctx.fillRect(sx,sy,TILE,TILE);
-        ctx.fillStyle="#e7d29a";
-        ctx.fillRect(sx+6,sy+8,3,2);
-    }
+function drawFace(x,y,scale,color,accessory,name,playerFace=false){
+ let r=17*scale;
+ ctx.fillStyle="rgba(20,40,40,.25)";
+ ctx.beginPath();ctx.ellipse(x+2,y+r+5,r*1.1,r*.43,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=color;
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#7b684e";ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle="#fff";
+ ctx.beginPath();ctx.arc(x-r*.35,y-r*.16,4*scale,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(x+r*.35,y-r*.16,4*scale,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#263640";
+ ctx.beginPath();ctx.arc(x-r*.32,y-r*.13,2*scale,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(x+r*.32,y-r*.13,2*scale,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#573c32";ctx.lineWidth=2*scale;
+ ctx.beginPath();ctx.arc(x,y+1*scale,7*scale,.15,Math.PI-.15);ctx.stroke();
+ ctx.fillStyle="#ef9c94";
+ ctx.beginPath();ctx.arc(x-r*.62,y+4*scale,3*scale,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(x+r*.62,y+4*scale,3*scale,0,Math.PI*2);ctx.fill();
+ // accessories
+ if(accessory==="mail"||accessory==="beanie"||accessory==="crown"||
+ accessory==="cowboy"||accessory==="helmet"||accessory==="sailor"||
+ accessory==="explorer"||accessory==="chef"){
+   ctx.fillStyle=accessory==="mail"?"#e34e4e":
+   accessory==="beanie"?"#398fc2":
+   accessory==="crown"?"#f4c642":
+   accessory==="cowboy"?"#9a653b":
+   accessory==="helmet"?"#ef9a32":
+   accessory==="sailor"?"#4276b8":
+   accessory==="explorer"?"#9b794b":"#fff";
+   ctx.beginPath();
+   ctx.ellipse(x,y-r*.76,r*.92,r*.35,0,Math.PI,Math.PI*2);ctx.fill();
+   ctx.fillRect(x-r*.75,y-r*.78,r*1.5,r*.23);
+   if(accessory==="crown"){
+     ctx.fillStyle="#ffef9a";
+     for(let i=-1;i<=1;i++){
+       ctx.beginPath();ctx.moveTo(x+i*8,y-r*1.05);
+       ctx.lineTo(x+i*8-4,y-r*1.45);ctx.lineTo(x+i*8+4,y-r*1.45);ctx.fill();
+     }
+   }
+ }
+ if(accessory==="flower"||accessory==="bow"||accessory==="leaf"){
+   for(let i=0;i<3;i++){
+     let a=-2.6+i*.55;
+     ctx.fillStyle=accessory==="flower"?"#ff8ab7":accessory==="bow"?"#f35c9a":"#55a96b";
+     ctx.beginPath();ctx.arc(x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8,5*scale,0,Math.PI*2);ctx.fill();
+   }
+ }
+ if(accessory==="sunglasses"||accessory==="glasses"){
+   ctx.strokeStyle=accessory==="sunglasses"?"#172a34":"#8156bb";
+   ctx.lineWidth=3*scale;
+   ctx.fillStyle=accessory==="sunglasses"?"#243c4a":"rgba(255,255,255,.15)";
+   ctx.fillRect(x-r*.72,y-r*.28,r*.62,r*.42);
+   ctx.fillRect(x+r*.1,y-r*.28,r*.62,r*.42);
+   ctx.beginPath();ctx.moveTo(x-r*.1,y-r*.08);ctx.lineTo(x+r*.1,y-r*.08);ctx.stroke();
+ }
+ if(accessory==="headphones"){
+   ctx.strokeStyle="#8c4cbb";ctx.lineWidth=4*scale;
+   ctx.beginPath();ctx.arc(x,y-r*.1,r*1.08,Math.PI,Math.PI*2);ctx.stroke();
+   ctx.fillStyle="#d78df1";ctx.fillRect(x-r*1.08,y-2,r*.3,r*.7);
+   ctx.fillRect(x+r*.78,y-2,r*.3,r*.7);
+ }
+ if(accessory==="feather"){
+   ctx.strokeStyle="#4b9b80";ctx.lineWidth=4;
+   ctx.beginPath();ctx.moveTo(x+9,y-r);ctx.lineTo(x+19,y-r*1.7);ctx.stroke();
+ }
+ if(accessory==="bear"){
+   ctx.fillStyle="#9b694a";
+   ctx.beginPath();ctx.arc(x-r*.7,y-r*.8,6*scale,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.arc(x+r*.7,y-r*.8,6*scale,0,Math.PI*2);ctx.fill();
+ }
+ if(name){
+   ctx.font="bold 12px Arial";ctx.textAlign="center";
+   ctx.fillStyle="#243c38";ctx.fillText(name,x,y+r+17);
+ }
 }
-function drawTree(x,y,sx,sy) {
-    ctx.fillStyle="#72543b";
-    ctx.fillRect(sx+13,sy+17,7,13);
-    ctx.fillStyle="#2e7047";
-    ctx.fillRect(sx+5,sy+6,23,17);
-    ctx.fillStyle="#438c50";
-    ctx.fillRect(sx+2,sy+10,27,12);
-    ctx.fillStyle="#69a95d";
-    ctx.fillRect(sx+8,sy+5,11,7);
+function drawNPC(n,camX,camY){
+ drawFace(n.x-camX,n.y-camY,1,"#ffd85d",n.accessory,n.name);
 }
-function drawBuilding(b,cx,cy) {
-    const sx=(b.x-cx)*TILE+canvas.width/2;
-    const sy=(b.y-cy)*TILE+canvas.height/2;
-    ctx.fillStyle="#8b694e";
-    ctx.fillRect(sx-2,sy+10,b.w*TILE+4,b.h*TILE-5);
-    ctx.fillStyle=b.color;
-    ctx.fillRect(sx,sy+7,b.w*TILE,b.h*TILE-7);
-    ctx.fillStyle=b.roof;
-    ctx.beginPath();
-    ctx.moveTo(sx-5,sy+10);
-    ctx.lineTo(sx+b.w*TILE/2,sy-14);
-    ctx.lineTo(sx+b.w*TILE+5,sy+10);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle="#573c35";
-    ctx.fillRect(sx+b.w*TILE/2-8,sy+b.h*TILE-25,16,25);
-    ctx.fillStyle="#bce5e6";
-    ctx.fillRect(sx+7,sy+18,10,10);
-    ctx.fillRect(sx+b.w*TILE-18,sy+18,10,10);
-    drawText(b.name,sx+b.w*TILE/2,sy-18,"#fff4c4",10);
+function drawPlayer(camX,camY){
+ let accessory="none";
+ const mapping={
+ "Red Mail Cap":"mail","Flower Crown":"flower","Chef Hat":"chef",
+ "Cool Sunglasses":"sunglasses","Purple Glasses":"glasses",
+ "Builder Hat":"cowboy","Feather Clip":"feather","Pink Bow":"bow",
+ "Winter Beanie":"beanie","Golden Crown":"crown","Orange Helmet":"helmet",
+ "Leaf Backpack":"leaf","Rainbow Headphones":"headphones",
+ "Sailor Hat":"sailor","Explorer Hat":"explorer"
+ };
+ for(let item of inventory.slice(1)){
+  if(mapping[item]){accessory=mapping[item];break;}
+ }
+ drawFace(player.x-camX,player.y-camY,1.15,"#ffe05b",accessory,"YOU");
 }
-function drawNPC(n,cx,cy) {
-    const sx=(n.x-cx)*TILE+canvas.width/2;
-    const sy=(n.y-cy)*TILE+canvas.height/2;
-    ctx.fillStyle="#473a37";
-    ctx.fillRect(sx-8,sy-3,16,19);
-    ctx.fillStyle=n.color;
-    ctx.fillRect(sx-8,sy-12,16,14);
-    ctx.fillStyle="#f5c99b";
-    ctx.fillRect(sx-7,sy-23,14,12);
-    ctx.fillStyle="#332b2a";
-    ctx.fillRect(sx-4,sy-19,3,3);
-    ctx.fillRect(sx+3,sy-19,3,3);
-    ctx.fillStyle="#9b594c";
-    ctx.fillRect(sx-2,sy-14,5,2);
-    drawText(n.name.split(" ")[0],sx,sy-30,"#fff",10);
-    if(n.quest) {
-        const q=activeQuest(n.quest);
-        if(q.status!=="completed") drawText(q.status==="active"?"?":"!",sx,sy-43,"#ffe66d",18);
-    }
+function drawItem(it,camX,camY){
+ if(it.found)return;
+ ctx.font="25px Arial";ctx.textAlign="center";
+ ctx.fillText(it.emoji,it.x-camX,it.y-camY+7);
 }
-function drawPlayer(cx,cy) {
-    const sx=canvas.width/2,sy=canvas.height/2;
-    // Tiny shadow
-    ctx.fillStyle="#476e48";
-    ctx.fillRect(sx-10,sy+9,20,5);
-    // Body
-    ctx.fillStyle="#f7d95c";
-    ctx.beginPath();
-    ctx.arc(sx,sy-5,12,0,Math.PI*2);
-    ctx.fill();
-    ctx.strokeStyle="#9b7b34";
-    ctx.lineWidth=2;
-    ctx.stroke();
-    // Face
-    ctx.fillStyle="#302e26";
-    ctx.fillRect(sx-5,sy-9,3,3);
-    ctx.fillRect(sx+3,sy-9,3,3);
-    ctx.strokeStyle="#754a30";
-    ctx.lineWidth=1.5;
-    ctx.beginPath();
-    ctx.arc(sx,sy-4,5,.2,Math.PI-.2);
-    ctx.stroke();
-    if(selectedAccessory!=="None") {
-        ctx.fillStyle="#e76e83";
-        ctx.fillRect(sx-11,sy-19,22,5);
-        ctx.fillRect(sx-7,sy-25,14,7);
-    }
-    if(petFollowing) {
-        ctx.fillStyle="#d68b55";
-        ctx.fillRect(sx-24,sy+1,9,9);
-        ctx.fillStyle="#fff";
-        ctx.fillRect(sx-22,sy+3,2,2);
-    }
+function drawChest(c,camX,camY){
+ if(c.open)return;
+ let x=c.x-camX,y=c.y-camY;
+ ctx.fillStyle="#8c4b25";ctx.fillRect(x-13,y-5,26,18);
+ ctx.fillStyle="#d99739";ctx.fillRect(x-13,y-12,26,10);
+ ctx.fillStyle="#ffdf7b";ctx.fillRect(x-2,y-6,4,12);
+ ctx.font="14px Arial";ctx.fillText("✨",x,y-20);
 }
-function drawItem(item,cx,cy) {
-    if(item.taken) return;
-    const sx=(item.x-cx)*TILE+canvas.width/2;
-    const sy=(item.y-cy)*TILE+canvas.height/2;
-    const styles={
-        flowers:["#ef85c0","🌸"],apples:["#e64e4e","🍎"],
-        shells:["#f1d6a1","🐚"],wood:["#a87847","🪵"],
-        books:["#b58cdb","📚"],feathers:["#8dd6e0","🪶"]
-    };
-    ctx.fillStyle=styles[item.type][0];
-    ctx.fillRect(sx-6,sy-6,12,12);
-    ctx.font="15px serif";
-    ctx.textAlign="center";
-    ctx.fillText(styles[item.type][1],sx,sy+5);
+function drawMap(){
+ ctx.fillStyle="rgba(13,28,40,.91)";ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";
+ ctx.fillText("🗺️ STICKVILLE ISLAND MAP",W/2,45);
+ let sx=12,sy=85,scale=14;
+ for(let r of regions){
+  ctx.fillStyle=r.color;
+  ctx.fillRect(sx+r.x*scale,sy+r.y*scale,r.w*scale,r.h*scale);
+  ctx.strokeStyle="#fff";ctx.lineWidth=2;
+  ctx.strokeRect(sx+r.x*scale,sy+r.y*scale,r.w*scale,r.h*scale);
+  ctx.fillStyle="#233c48";ctx.font="bold 12px Arial";
+  ctx.fillText(r.name,sx+(r.x+r.w/2)*scale,sy+(r.y+r.h/2)*scale);
+ }
+ for(let b of buildings){
+  ctx.fillStyle="#a85d52";
+  ctx.fillRect(sx+b.x*scale,sy+b.y*scale,b.w*scale,b.h*scale);
+ }
+ ctx.fillStyle="#ffed64";
+ ctx.beginPath();ctx.arc(sx+player.x/TILE*scale,sy+player.y/TILE*scale,7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="white";ctx.font="16px Arial";
+ ctx.fillText("⭐ YOU ARE HERE",W/2,575);
+ ctx.fillText("Press M to close the map",W/2,610);
 }
-function drawChest(c,cx,cy) {
-    if(openedChests.has(c.id)) return;
-    const sx=(c.x-cx)*TILE+canvas.width/2;
-    const sy=(c.y-cy)*TILE+canvas.height/2;
-    ctx.fillStyle="#9a5d31";
-    ctx.fillRect(sx-11,sy-7,22,14);
-    ctx.fillStyle="#e8b94f";
-    ctx.fillRect(sx-11,sy-7,22,4);
-    ctx.fillRect(sx-2,sy-4,4,9);
-    drawText("✦",sx,sy-14,"#fff17c",12);
+function drawJournal(){
+ ctx.fillStyle="rgba(13,28,40,.94)";ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 28px Arial";
+ ctx.fillText("📜 ADVENTURE JOURNAL",W/2,45);
+ ctx.textAlign="left";ctx.font="17px Arial";
+ let y=95;
+ quests.forEach((q,i)=>{
+  let done=completed.has(i);
+  ctx.fillStyle=done?"#a6e7a2":"#fff";
+  ctx.fillText((done?"✅ ":"⬜ ")+q[0]+": "+q[1]+(done?" — Completed":" — Reward: "+q[3]),70,y);
+  y+=25;
+  if(y>590)return;
+ });
+ ctx.textAlign="center";ctx.fillStyle="#fff";
+ ctx.fillText("Press J to close",W/2,625);
 }
-function render() {
-    const cx=Math.max(VIEW_W/2,Math.min(MAP_W-VIEW_W/2,player.x));
-    const cy=Math.max(VIEW_H/2,Math.min(MAP_H-VIEW_H/2,player.y));
-    const startX=Math.floor(cx-VIEW_W/2)-1;
-    const startY=Math.floor(cy-VIEW_H/2)-1;
-    for(let y=startY;y<startY+VIEW_H+3;y++) {
-        for(let x=startX;x<startX+VIEW_W+3;x++) {
-            const sx=(x-cx)*TILE+canvas.width/2;
-            const sy=(y-cy)*TILE+canvas.height/2;
-            drawTile(x,y,sx,sy,terrain(x,y));
-            const t=terrain(x,y);
-            if(t==="forest" && hash(x,y)>.77) drawTree(x,y,sx,sy);
-            if(t==="grass" && hash(x,y)>.986) drawTree(x,y,sx,sy);
-        }
-    }
-    buildings.forEach(b=>drawBuilding(b,cx,cy));
-    items.forEach(i=>drawItem(i,cx,cy));
-    chests.forEach(c=>drawChest(c,cx,cy));
-    NPCS.forEach(n=>drawNPC(n,cx,cy));
-    drawPlayer(cx,cy);
-    // Interaction prompt
-    const thing=nearestThing();
-    if(thing) {
-        ctx.fillStyle="#1c3437dd";
-        ctx.fillRect(350,canvas.height-47,260,34);
-        drawText("Press E to "+(thing.kind==="npc"?"talk":"open treasure"),480,canvas.height-25,"#fff3a0",13);
-    }
-    // Zone label
-    ctx.fillStyle="#1b353dcc";
-    ctx.fillRect(12,12,205,31);
-    drawText(zoneAt(Math.floor(player.x),Math.floor(player.y)),114,33,"#fff2c2",13);
-    // Mini map
-    const mx=canvas.width-140,my=12,ms=125;
-    ctx.fillStyle="#19383d";
-    ctx.fillRect(mx-4,my-4,ms+8,ms+8);
-    for(let y=0;y<MAP_H;y++) for(let x=0;x<MAP_W;x++) {
-        let t=terrain(x,y);
-        let c=t==="water"?"#398da8":t==="sand"?"#d9c27b":t==="snow"?"#e8f2f2":t==="forest"?"#39784d":t==="garden"?"#76b66b":"#72ae69";
-        ctx.fillStyle=c;
-        ctx.fillRect(mx+x/MAP_W*ms,my+y/MAP_H*ms,2,2);
-    }
-    ctx.fillStyle="#ffef70";
-    ctx.fillRect(mx+player.x/MAP_W*ms-2,my+player.y/MAP_H*ms-2,5,5);
+function drawInventory(){
+ ctx.fillStyle="rgba(13,28,40,.94)";ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 28px Arial";
+ ctx.fillText("🎒 YOUR INVENTORY",W/2,45);
+ ctx.font="18px Arial";ctx.textAlign="left";
+ let y=100;
+ ctx.fillText("Accessories:",100,y);y+=30;
+ inventory.forEach((item,i)=>{
+  ctx.fillText("✨ "+item+(i===0?" (Your smile!)":"  — collected"),120,y);y+=27;
+ });
+ y+=20;ctx.fillText("Pets:",100,y);y+=30;
+ ctx.fillText(pets.length?pets.join("  "):"No pets yet — find a secret treasure chest!",120,y);
+ ctx.textAlign="center";ctx.fillText("Press I to close",W/2,625);
 }
-function update(dt) {
-    if(modalOpen) return;
-    let dx=0,dy=0;
-    if(keys["ArrowLeft"]||keys["a"]||keys["A"]) dx--;
-    if(keys["ArrowRight"]||keys["d"]||keys["D"]) dx++;
-    if(keys["ArrowUp"]||keys["w"]||keys["W"]) dy--;
-    if(keys["ArrowDown"]||keys["s"]||keys["S"]) dy++;
-    if(dx||dy) {
-        const len=Math.hypot(dx,dy);
-        dx=dx/len*4.1*dt;
-        dy=dy/len*4.1*dt;
-        if(!blocked(player.x+dx,player.y)) player.x+=dx;
-        if(!blocked(player.x,player.y+dy)) player.y+=dy;
-    }
-    // Automatic pickup when close
-    items.forEach(item=>{
-        if(!item.taken && Math.hypot(player.x-item.x,player.y-item.y)<.65) collectItem(item);
-    });
-    if(messageTimer>0) messageTimer-=dt;
+function drawHome(){
+ ctx.fillStyle="rgba(13,28,40,.94)";ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 28px Arial";
+ ctx.fillText("🏡 YOUR STICKVILLE HOME",W/2,50);
+ ctx.font="20px Arial";
+ ctx.fillText("A cozy place to decorate and show off your treasures!",W/2,105);
+ ctx.font="55px Arial";ctx.fillText("🏠",W/2,210);
+ ctx.font="20px Arial";ctx.fillText("Furniture and decorations",W/2,280);
+ ctx.font="18px Arial";
+ ctx.fillText("Coins: "+coins,W/2,325);
+ ctx.fillText("Press H to leave your home",W/2,590);
+ ctx.fillText("Press E near a decoration to buy one for 20 coins",W/2,550);
+ decorations.forEach((d,i)=>ctx.fillText(d,350+(i%3)*110,390+Math.floor(i/3)*45));
 }
-function loop(time) {
-    let dt=Math.min((time-lastTime)/1000,.05)||0;
-    lastTime=time;
-    update(dt);
-    render();
-    requestAnimationFrame(loop);
+function draw(){
+ let camX=Math.max(0,Math.min(WORLD_W*TILE-W,player.x-W/2));
+ let camY=Math.max(0,Math.min(WORLD_H*TILE-H,player.y-H/2));
+ ctx.clearRect(0,0,W,H);
+ drawGround(camX,camY);
+ drawPath(9,17,24,17,camX,camY);
+ drawPath(20,17,20,27,camX,camY);
+ drawPath(20,27,35,27,camX,camY);
+ drawPath(35,27,48,17,camX,camY);
+ drawPath(35,27,34,38,camX,camY);
+ drawPath(48,17,52,30,camX,camY);
+ for(const t of trees)drawTree(t,camX,camY);
+ for(const b of buildings)drawBuilding(b,camX,camY);
+ for(const it of items)drawItem(it,camX,camY);
+ for(const c of chests)drawChest(c,camX,camY);
+ for(const n of npcs)drawNPC(n,camX,camY);
+ drawPlayer(camX,camY);
+ if(overlay==="map")drawMap();
+ if(overlay==="journal")drawJournal();
+ if(overlay==="inventory")drawInventory();
+ if(overlay==="home")drawHome();
 }
-window.addEventListener("keydown",e=>{
-    const k=e.key;
-    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k)) e.preventDefault();
-    keys[k]=true;
-    if(e.repeat) return;
-    if(k==="e"||k==="E") { if(!modalOpen) interact(); }
-    if(k==="j"||k==="J") journal();
-    if(k==="i"||k==="I") inventoryModal();
-    if(k==="h"||k==="H") house();
-    if(k==="Escape"&&modalOpen) closeModal();
-});
-window.addEventListener("keyup",e=>{keys[e.key]=false;});
-window.addEventListener("blur",()=>{keys={};});
+function nearbyNPC(){
+ let best=null,bd=65;
+ for(const n of npcs){let d=dist(player,n);if(d<bd){best=n;bd=d;}}
+ return best;
+}
+function nearbyChest(){
+ return chests.find(c=>!c.open&&dist(player,c)<55);
+}
+function nearbyItem(){
+ return items.find(it=>!it.found&&dist(player,it)<32);
+}
+function interact(){
+ if(overlay==="home"){
+  if(coins>=20){
+   coins-=20;
+   const choices=["🛋️ Cozy Sofa","🌵 Little Cactus","🖼️ Wall Art","🪴 Flower Pot","🛏️ Comfy Bed","⭐ Star Lamp"];
+   decorations.push(choices[decorations.length%choices.length]);
+   showMessage("🏡 You decorated your home!<br>"+decorations[decorations.length-1]);
+   updateHUD();
+  }else showMessage("You need 20 coins to buy a decoration.");
+  return;
+ }
+ const chest=nearbyChest();
+ if(chest){
+  chest.open=true;
+  inventory.push(chest.reward);
+  if(chest.reward.startsWith("Pet")){
+   pets.push(chest.reward==="Pet Bunny"?"🐰 Bunny":chest.reward==="Pet Fox"?"🦊 Fox":"🐢 Turtle");
+  }
+  coins+=25;updateHUD();
+  showMessage("🎁 You found a secret treasure!<br><b>"+chest.reward+"</b><br>+25 coins!");
+  return;
+ }
+ const n=nearbyNPC();
+ if(n){
+  const q=quests[n.quest];
+  if(completed.has(n.quest)){
+   showMessage("😊 "+n.name+": Thank you again for helping me! You're a great friend!");
+   return;
+  }
+  activeQuest=n.quest;
+  const count=q[1].match(/\d+/);
+  let needed=count?Number(count[0]):1;
+  const found=items.filter(it=>it.type===q[2] && it.found).length;
+  const itemType={
+   "📬":"letter","🌷":"flower","🍎":"apple","🐚":"shell","📚":"book",
+   "🪵":"wood","🪶":"feather","🦋":"butterfly","⭐":"star","🥕":"carrot",
+   "💎":"crystal","🎵":"music","🌟":"seastar","🍄":"mushroom","🧸":"toy",
+   "🍃":"leaf","🪨":"stone","🐢":"turtle"
+  }[q[2]];
+  let current=items.filter(it=>it.type===itemType&&it.found).length;
+  if(n.quest===8) {
+   let done=completed.has(0);
+   if(!done){showMessage("Theo: Please help Milo deliver the mail first!");return;}
+   completed.add(8);inventory.push(q[3]);coins+=q[4];updateHUD();
+   showMessage("Theo: You made it! Here's a winter gift!<br>🎁 "+q[3]+"<br>+"+q[4]+" coins!");
+   return;
+  }
+  if(current>=needed){
+   completed.add(n.quest);
+   inventory.push(q[3]);
+   coins+=q[4];
+   updateHUD();
+   showMessage("🎉 "+n.name+": You did it! Thank you so much!<br>🎁 You received <b>"+q[3]+"</b>!<br>🪙 +"+q[4]+" coins!");
+  }else{
+   showMessage("<b>"+n.name+"</b>: "+q[1]+"!<br>Find "+needed+" "+q[2]+" items.<br>You've found "+current+" / "+needed+".<br><br>Come back when you have them!");
+  }
+  return;
+ }
+ const it=nearbyItem();
+ if(it){
+  it.found=true;coins+=2;updateHUD();
+  showMessage("✨ You collected "+it.emoji+"!<br>+2 coins");
+  return;
+ }
+ showMessage("😊 Nothing nearby to interact with. Explore and find someone who needs help!");
+}
+function toggleOverlay(which){
+ overlay=overlay===which?"":which;
+}
+function keyDown(e){
+ const k=e.key.toLowerCase();
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+ if(k==="m"){toggleOverlay("map");return;}
+ if(k==="j"){toggleOverlay("journal");return;}
+ if(k==="i"){toggleOverlay("inventory");return;}
+ if(k==="h"){toggleOverlay("home");return;}
+ if(k==="escape"){overlay="";closeMessage();return;}
+ if(k==="e"){if(messageTimer>0){closeMessage();return;}interact();return;}
+ keys[k]=true;
+}
+function keyUp(e){keys[e.key.toLowerCase()]=false;}
+window.addEventListener("keydown",keyDown);
+window.addEventListener("keyup",keyUp);
 canvas.addEventListener("click",()=>canvas.focus());
+window.addEventListener("blur",()=>{keys={};});
 
-// Starting hints
-updateUI();
-setMessage("Welcome, Island Explorer!","Your adventure begins in Sunny Village. Find Milo the Mail Carrier and press E to talk. There are 8 missions and 8 hidden treasure chests to discover!");
+function update(dt){
+ if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)closeMessage();}
+ if(overlay)return;
+ let dx=0,dy=0;
+ if(keys["arrowleft"]||keys["a"])dx--;
+ if(keys["arrowright"]||keys["d"])dx++;
+ if(keys["arrowup"]||keys["w"])dy--;
+ if(keys["arrowdown"]||keys["s"])dy++;
+ if(dx||dy){
+  let mag=Math.hypot(dx,dy);dx/=mag;dy/=mag;
+  if(dx)facing=dx>0?"right":"left";
+  else facing=dy>0?"down":"up";
+  let nx=player.x+dx*player.speed*dt/16;
+  let ny=player.y+dy*player.speed*dt/16;
+  if(!collides(nx,player.y))player.x=nx;
+  if(!collides(player.x,ny))player.y=ny;
+ }
+ document.getElementById("region").textContent="📍 "+regionName();
+ let item=nearbyItem(),npc=nearbyNPC(),chest=nearbyChest();
+ let status="Explore Stickville and find someone who needs help!";
+ if(chest)status="✨ Press E to open a treasure chest!";
+ else if(npc)status="😊 Press E to talk to "+npc.name+"!";
+ else if(item)status="✨ Press E to collect "+item.emoji+"!";
+ document.getElementById("status").textContent=status;
+}
+function loop(t){
+ let dt=Math.min(40,t-lastTime||16);lastTime=t;
+ update(dt);draw();requestAnimationFrame(loop);
+}
+updateHUD();
+canvas.focus();
 requestAnimationFrame(loop);
 </script>
 </body>
 </html>
 """
 
-components.html(GAME, height=850, scrolling=False)
+components.html(GAME, height=790, scrolling=False)
