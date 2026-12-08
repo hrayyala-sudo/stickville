@@ -635,10 +635,19 @@ function keyDown(e){
  keys[k]=true;
 }
 function keyUp(e){keys[e.key.toLowerCase()]=false;}
-window.addEventListener("keydown",keyDown);
-window.addEventListener("keyup",keyUp);
-canvas.addEventListener("click",()=>canvas.focus());
-window.addEventListener("blur",()=>{keys={};});
+document.addEventListener("keydown", keyDown, true);
+document.addEventListener("keyup", keyUp, true);
+
+canvas.addEventListener("pointerdown", () => {
+    canvas.focus();
+});
+
+canvas.setAttribute("tabindex", "0");
+canvas.style.outline = "none";
+
+window.addEventListener("blur", () => {
+    keys = {};
+});
 
 function update(dt){
  if(messageTimer>0){messageTimer-=dt;if(messageTimer<=0)closeMessage();}
